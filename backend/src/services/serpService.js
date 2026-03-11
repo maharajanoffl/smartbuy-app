@@ -35,17 +35,23 @@ async function fetchAllPlatforms(keyword) {
     });
 
     const items = res.data.shopping_results || [];
+    console.log(`SerpAPI returned ${items.length} shopping_results`);
     const seen  = new Set();
     const results = [];
 
     for (const item of items) {
       const src = (item.source || '').toLowerCase().replace(/\s/g, '');
-      let info  = null;
+      let info  = { name: item.source || 'Unknown', emoji: '🌐' }; // Fallback info
       for (const [key, val] of Object.entries(PLATFORM_MAP)) {
         if (src.includes(key)) { info = val; break; }
       }
-      if (!info || seen.has(info.name)) continue;
-      seen.add(info.name);
+      
+      // We don't want to show multiple results from the exactly same store for the same product, 
+      // but if the fallback is entirely 'Unknown', seen.has might block everything.
+      const storeKey = info.name;
+      if (seen.has(storeKey)) continue;
+      
+      seen.add(storeKey);
       results.push({
         platform: info.name,
         emoji:    info.emoji,
@@ -58,6 +64,7 @@ async function fetchAllPlatforms(keyword) {
         delivery: '3-5 Days',
       });
     }
+    console.log(`Filtered into ${results.length} valid platform results`);
     return results;
   } catch (err) {
     console.error('SerpAPI error:', err.message);

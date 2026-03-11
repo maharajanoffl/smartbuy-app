@@ -48,10 +48,43 @@ Sort by score desc. Return ONLY JSON.`;
 
   const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
-  const result = await model.generateContent(prompt);
-  const response = result.response;
-  const text = response.text().replace(/```json|```/g, '').trim();
-  return JSON.parse(text);
+  try {
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const text = response.text().replace(/```json|```/g, '').trim();
+    return JSON.parse(text);
+  } catch (err) {
+    console.warn('⚠️ Gemini AI failed (likely rate limit). Using fallback:', err.message);
+    const best = products[0] || {};
+    return {
+      summary: "AI analysis is currently unavailable (rate limit exceeded), but here are your search results.",
+      winner: {
+        platform: best.platform || "Unknown",
+        emoji: best.emoji || "🌐",
+        price: best.price || "N/A",
+        save: "",
+        title: best.name || "Best Match",
+        sub: "Based on search rank"
+      },
+      products: products.map(p => ({
+        platform: p.platform,
+        emoji: p.emoji,
+        name: p.name,
+        variant: "",
+        price: p.price,
+        original: p.price,
+        discount: "",
+        rating: p.rating,
+        reviews: p.reviews,
+        delivery: p.delivery,
+        score: 80,
+        scoreLabel: "GOOD",
+        pros: ["Found in search"],
+        cons: [],
+        link: p.link
+      })).slice(0, 10)
+    };
+  }
 }
 
 module.exports = { analyzeWithAI };

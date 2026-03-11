@@ -50,7 +50,7 @@ class _ErrorScreenState extends State<ErrorScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.surface, borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text('http://10.0.2.2:3000',
+                child: Text(ApiService.baseUrl,
                   style: TextStyle(color: AppColors.accent, fontFamily: 'monospace', fontSize: 13)),
               ),
               const SizedBox(height: 32),

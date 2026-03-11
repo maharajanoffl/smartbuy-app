@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/product_model.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiService {
   // Development: http://10.0.2.2:3000 (Android Emulator)
-  // Device on same WiFi: http://192.168.x.x:3000
+  // Web: http://localhost:3000
   // Production: https://your-app.railway.app
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  static const String baseUrl = kIsWeb ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
 
   static Future<ProductResult> search({
     required String query,
