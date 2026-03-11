@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { fetchAmazon }       = require('../services/amazonService');
 const { fetchAllPlatforms } = require('../services/serpService');
 const { fetchEbay }         = require('../services/ebayService');
-const { analyzeWithAI }     = require('../services/claudeService');
+const { analyzeWithAI }     = require('../services/geminiService');
 
 router.post('/search', async (req, res) => {
   try {
