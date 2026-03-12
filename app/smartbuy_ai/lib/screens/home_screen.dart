@@ -3,10 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../models/product_model.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../widgets/winner_banner.dart';
 import '../widgets/product_card.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/search_bar_widget.dart';
+import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -70,6 +72,20 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _logout() async {
+    await AuthService.signOut();
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => const LoginScreen(),
+        transitionsBuilder: (_, anim, __, child) =>
+            FadeTransition(opacity: anim, child: child),
+        transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
+  }
+
   @override
   void dispose() { _searchCtrl.dispose(); super.dispose(); }
 
@@ -121,6 +137,22 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ),
     actions: [
+      // ── User avatar ──────────────────────────────────────
+      if (AuthService.photoUrl != null)
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: CircleAvatar(
+            radius: 16,
+            backgroundImage: NetworkImage(AuthService.photoUrl!),
+          ),
+        ),
+      // ── Logout button ─────────────────────────────────────
+      IconButton(
+        icon: const Icon(Icons.logout_rounded, size: 20, color: AppColors.muted),
+        tooltip: 'Logout',
+        onPressed: _logout,
+      ),
+      // ── AI badge ──────────────────────────────────────────
       Container(
         margin: const EdgeInsets.only(right: 16),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -141,6 +173,15 @@ class _HomeScreenState extends State<HomeScreen> {
     padding: const EdgeInsets.symmetric(vertical: 28),
     child: Column(
       children: [
+        // User greeting
+        if (AuthService.isLoggedIn)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Welcome, ${AuthService.displayName.split(' ').first}! 👋',
+              style: TextStyle(color: AppColors.accent2, fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(

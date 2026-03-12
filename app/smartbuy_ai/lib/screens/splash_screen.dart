@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 import 'error_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -32,10 +34,20 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.delayed(const Duration(milliseconds: 1800));
     final serverOk = await ApiService.checkHealth();
     if (!mounted) return;
+
+    Widget destination;
+    if (!serverOk) {
+      destination = const ErrorScreen();
+    } else if (AuthService.isLoggedIn) {
+      destination = const HomeScreen();
+    } else {
+      destination = const LoginScreen();
+    }
+
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder:        (_, __, ___) => serverOk ? const HomeScreen() : const ErrorScreen(),
+        pageBuilder:        (_, __, ___) => destination,
         transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
         transitionDuration: const Duration(milliseconds: 500),
       ),

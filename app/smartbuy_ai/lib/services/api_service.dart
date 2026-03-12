@@ -4,10 +4,11 @@ import '../models/product_model.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiService {
-  // Development: http://10.0.2.2:3000 (Android Emulator)
-  // Web: http://localhost:3000
-  // Production: https://your-app.railway.app
-  static const String baseUrl = kIsWeb ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
+  // Android Emulator dev: http://10.0.2.2:3000
+  // Production (Render.com): https://smartbuy-backend.onrender.com
+  static const String baseUrl = kIsWeb
+      ? 'https://smartbuy-backend.onrender.com'
+      : 'http://10.0.2.2:3000';
 
   static Future<ProductResult> search({
     required String query,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_colors.dart';
 import '../models/product_model.dart';
 
@@ -13,6 +14,36 @@ class ProductCard extends StatelessWidget {
     if (product.score >= 75) return AppColors.blue;
     if (product.score >= 55) return AppColors.accent2;
     return AppColors.accent;
+  }
+
+  Future<void> _openLink(BuildContext context) async {
+    final link = product.link.trim();
+    if (link.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Product link available இல்ல. Search result refresh பண்ணு.'),
+          backgroundColor: AppColors.surface2,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+    final uri = Uri.tryParse(link);
+    if (uri == null) return;
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Cannot open: $link'),
+            backgroundColor: AppColors.red.withOpacity(0.8),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -79,21 +110,35 @@ class ProductCard extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
 
-        // Button
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            gradient: isBest ? const LinearGradient(colors: [AppColors.green, Color(0xFF04B382)]) : null,
-            color:        isBest ? null : AppColors.surface2,
-            border:       isBest ? null : Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            isBest ? '🏆 Best Deal — Buy Now' : 'View on ${product.platform} →',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
-              color: isBest ? AppColors.bg : AppColors.textColor),
+        // ── Buy / View Button (now opens URL) ─────────────────
+        GestureDetector(
+          onTap: () => _openLink(context),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              gradient: isBest ? const LinearGradient(colors: [AppColors.green, Color(0xFF04B382)]) : null,
+              color:        isBest ? null : AppColors.surface2,
+              border:       isBest ? null : Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  isBest ? '🏆 Best Deal — Buy Now' : 'View on ${product.platform} →',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600,
+                    color: isBest ? AppColors.bg : AppColors.textColor),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.open_in_new_rounded,
+                  size: 14,
+                  color: isBest ? AppColors.bg : AppColors.muted,
+                ),
+              ],
+            ),
           ),
         ),
       ]),
